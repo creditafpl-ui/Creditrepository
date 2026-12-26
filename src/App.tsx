@@ -178,7 +178,7 @@ export default function App() {
 
   const handleDownloadStandaloneHtml = () => {
     const a = document.createElement('a');
-    a.href = '/credit-employee-directory.html';
+    a.href = './credit-employee-directory.html';
     a.download = 'Credit_Employee_Directory.html';
     document.body.appendChild(a);
     a.click();
