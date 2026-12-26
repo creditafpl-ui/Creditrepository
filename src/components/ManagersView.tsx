@@ -68,8 +68,8 @@ export function ManagersView({ employees, onSelectEmployee, onCopy }: ManagersVi
 
   if (employees.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 dark:border-emerald-900/70 bg-white dark:bg-[#0d1f19] p-12 text-center">
-        <p className="text-sm font-medium text-slate-700 dark:text-emerald-100">
+      <div className="card-3d rounded-2xl border-dashed p-12 text-center">
+        <p className="text-sm font-semibold text-slate-700 dark:text-emerald-100">
           No reporting hierarchy loaded yet
         </p>
         <p className="mt-1 text-xs text-slate-500 dark:text-emerald-200/60">
@@ -83,21 +83,21 @@ export function ManagersView({ employees, onSelectEmployee, onCopy }: ManagersVi
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 dark:text-emerald-200/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-indigo-500/70 dark:text-emerald-300/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search manager name, ID, state, or zone..."
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-emerald-900/70 bg-white dark:bg-[#0d1f19] text-slate-900 dark:text-emerald-50 placeholder:text-slate-400 dark:placeholder:text-emerald-200/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-emerald-900/70 bg-white dark:bg-[#0d1f19] text-slate-900 dark:text-emerald-50 placeholder:text-slate-400 dark:placeholder:text-emerald-200/40 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           />
         </div>
-        <div className="text-xs text-slate-500 dark:text-emerald-200/60 font-mono tabular-nums">
+        <div className="text-xs text-slate-500 dark:text-emerald-200/70 font-mono tabular-nums font-semibold">
           {filtered.length} manager{filtered.length === 1 ? '' : 's'}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 dark:border-emerald-900/60 bg-white dark:bg-[#0d1f19] divide-y divide-slate-200 dark:divide-emerald-900/60 overflow-hidden">
+      <div className="card-3d rounded-2xl divide-y divide-slate-200/70 dark:divide-emerald-900/60 overflow-hidden animate-float-in-3d">
         {filtered.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500 dark:text-emerald-200/60">
             No reporting managers match &ldquo;{query}&rdquo;.
@@ -111,56 +111,54 @@ export function ManagersView({ employees, onSelectEmployee, onCopy }: ManagersVi
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? null : g.key)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 dark:hover:bg-emerald-950/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600"
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-indigo-50/40 dark:hover:bg-emerald-950/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     {isOpen ? (
-                      <ChevronDown className="w-4 h-4 text-slate-400 dark:text-emerald-300 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-indigo-600 dark:text-emerald-300 shrink-0" />
                     ) : (
                       <ChevronRight className="w-4 h-4 text-slate-400 dark:text-emerald-200/50 shrink-0" />
                     )}
                     <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-semibold shrink-0 ${getAvatarTone(
+                      className={`w-10 h-10 rounded-xl avatar-3d flex items-center justify-center text-xs font-bold shrink-0 ${getAvatarTone(
                         g.name
                       )}`}
                     >
                       {getInitials(g.name)}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                      <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
                         {g.name}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-emerald-200/60 truncate">
+                      <div className="text-xs text-slate-500 dark:text-emerald-200/65 truncate">
                         {g.empId ? `ID ${g.empId}` : 'ID —'}
                         {g.states.length > 0 && ` · ${g.states.slice(0, 3).join(', ')}`}
                         {g.states.length > 3 && ` +${g.states.length - 3}`}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 shrink-0">
-                    <div className="text-right">
-                      <div className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                        {g.reports.length}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-emerald-200/60">
-                        {g.reports.length === 1 ? 'report' : 'reports'}
-                      </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-base font-extrabold font-mono tabular-nums text-indigo-700 dark:text-emerald-300">
+                      {g.reports.length}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-emerald-200/60">
+                      {g.reports.length === 1 ? 'report' : 'reports'}
                     </div>
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 pt-2 bg-slate-50/70 dark:bg-[#091712] border-t border-slate-100 dark:border-emerald-950/80">
+                  <div className="px-5 pb-5 pt-3 bg-slate-50/80 dark:bg-[#091712] border-t border-slate-200/60 dark:border-emerald-950/80 animate-float-in-3d">
                     {g.email && (
                       <div className="flex flex-wrap items-center gap-3 pb-3 mb-3 border-b border-slate-200/80 dark:border-emerald-900/50 text-xs text-slate-600 dark:text-emerald-200/70">
                         <span>Manager email:</span>
-                        <span className="font-mono text-slate-900 dark:text-emerald-100">
+                        <span className="font-mono font-medium text-slate-900 dark:text-emerald-100">
                           {g.email}
                         </span>
                         <button
                           type="button"
                           onClick={() => onCopy(g.email, 'Manager email')}
-                          className="inline-flex items-center gap-1 text-teal-700 dark:text-emerald-300 hover:underline font-medium"
+                          className="inline-flex items-center gap-1 text-indigo-700 dark:text-emerald-300 hover:underline font-semibold"
                         >
                           <Copy className="w-3 h-3" />
                           Copy
@@ -168,7 +166,7 @@ export function ManagersView({ employees, onSelectEmployee, onCopy }: ManagersVi
                         {mailHref && (
                           <a
                             href={mailHref}
-                            className="inline-flex items-center gap-1 text-teal-700 dark:text-emerald-300 hover:underline font-medium"
+                            className="inline-flex items-center gap-1 text-teal-700 dark:text-emerald-300 hover:underline font-semibold"
                           >
                             <Mail className="w-3 h-3" />
                             Email
@@ -202,7 +200,7 @@ export function ManagersView({ employees, onSelectEmployee, onCopy }: ManagersVi
                               <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-emerald-50 whitespace-nowrap">
                                 {emp.name || '—'}
                               </td>
-                              <td className="py-2.5 pr-4 text-slate-600 dark:text-emerald-200/80 whitespace-nowrap">
+                              <td className="py-2.5 pr-4 font-medium text-indigo-700 dark:text-emerald-300 whitespace-nowrap">
                                 {emp.role || '—'}
                               </td>
                               <td className="py-2.5 pr-4 text-slate-600 dark:text-emerald-200/80 whitespace-nowrap">

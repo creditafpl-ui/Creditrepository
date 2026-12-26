@@ -43,12 +43,13 @@ export function getInitials(name: string): string {
 }
 
 const AVATAR_TONES = [
-  'bg-[#0f4c3a] text-[#ecfdf5]',
-  'bg-[#134e4a] text-[#f0fdfa]',
-  'bg-[#1e3a5f] text-[#eff6ff]',
-  'bg-[#334155] text-[#f8fafc]',
-  'bg-[#3f3f46] text-[#fafafa]',
-  'bg-[#14532d] text-[#f0fdf4]',
+  'bg-gradient-to-br from-emerald-500 to-teal-600 text-white',
+  'bg-gradient-to-br from-indigo-500 to-violet-600 text-white',
+  'bg-gradient-to-br from-sky-500 to-blue-600 text-white',
+  'bg-gradient-to-br from-amber-500 to-orange-600 text-white',
+  'bg-gradient-to-br from-rose-500 to-pink-600 text-white',
+  'bg-gradient-to-br from-cyan-500 to-teal-600 text-white',
+  'bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white',
 ];
 
 export function getAvatarTone(seed: string): string {
@@ -58,6 +59,15 @@ export function getAvatarTone(seed: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
   return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
+}
+
+export function getRoleStripeGradient(role: string): string {
+  const r = (role || '').toUpperCase();
+  if (r.includes('ZCM')) return 'from-emerald-400 via-teal-500 to-cyan-500';
+  if (r.includes('SCM')) return 'from-blue-500 via-indigo-500 to-violet-500';
+  if (r.includes('RCM')) return 'from-amber-400 via-orange-500 to-rose-500';
+  if (r.includes('ACM')) return 'from-fuchsia-500 via-purple-500 to-indigo-500';
+  return 'from-teal-400 via-sky-500 to-indigo-500';
 }
 
 export function safeTelHref(phone: string): string | null {
@@ -73,8 +83,10 @@ export function safeMailtoHref(email: string): string | null {
 export function getRoleToneClass(role: string): string {
   const r = (role || '').toUpperCase();
   if (r.includes('ZCM')) return 'text-emerald-700 dark:text-emerald-300';
-  if (r.includes('SCM')) return 'text-teal-700 dark:text-teal-300';
-  return 'text-slate-700 dark:text-slate-300';
+  if (r.includes('SCM')) return 'text-indigo-700 dark:text-indigo-300';
+  if (r.includes('RCM')) return 'text-amber-700 dark:text-amber-300';
+  if (r.includes('ACM')) return 'text-fuchsia-700 dark:text-fuchsia-300';
+  return 'text-teal-700 dark:text-teal-300';
 }
 
 function mapColumns(headers: string[]) {
