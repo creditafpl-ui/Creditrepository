@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Employee Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --border: #e2e8e5;
+      --text: #0c1a15;
+      --text-muted: #52665e;
+      --primary: #0f4c3a;
+      --primary-hover: #0b3b2d;
+      --primary-soft: rgba(15, 76, 58, 0.08);
+      --accent: #0f766e;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --sidebar-bg: #0b1c16;
+      --sidebar-border: #133026;
+      --shadow-sm: 0 1px 2px rgba(7, 17, 14, 0.04);
+      --shadow-lg: 0 18px 40px rgba(7, 17, 14, 0.18);
+      --radius: 12px;
+    }
+
+    html.dark {
+      --bg: #07110e;
+      --surface: #0d1f19;
+      --surface-alt: #091712;
+      --border: #183a2e;
+      --text: #ecfdf5;
+      --text-muted: #93b8aa;
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --accent: #2dd4bf;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-name {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar-brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: #6ee7b7;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(209, 250, 229, 0.7);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover { background: rgba(6, 78, 59, 0.4); color: #fff; }
+    .nav-btn.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+    }
+
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .util-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: rgba(209, 250, 229, 0.75);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .util-btn:hover { background: rgba(6, 78, 59, 0.4); color: #fff; }
+
+    /* Main */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      min-width: 0;
+    }
+
+    .status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--warning);
+    }
+    .status-dot.synced { background: var(--success); }
+    .status-dot.error { background: var(--danger); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    html.dark .btn-primary { color: #052e16; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .content {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-sub { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 18px 20px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi-cell:last-child { border-right: none; }
+
+    .kpi-label { font-size: 12px; color: var(--text-muted); }
+    .kpi-val { font-size: 28px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 2fr repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--primary-soft); }
+
+    .toolbar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    /* Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .emp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .emp-card:hover { border-color: var(--accent); }
+
+    .emp-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 14px;
+      color: #ecfdf5;
+      background: #0f4c3a;
+      flex-shrink: 0;
+    }
+
+    .emp-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .emp-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .role-text { color: var(--accent); font-weight: 600; }
+
+    .emp-rows {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .emp-row { display: flex; justify-content: space-between; gap: 12px; }
+    .emp-row span { color: var(--text-muted); flex-shrink: 0; }
+    .emp-row strong { font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: auto;
+    }
+
+    .action-link {
+      text-decoration: none;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .action-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 960px; font-size: 13px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th {
+      background: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--surface-alt); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Analytics */
+    .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+    .bar-item { margin-bottom: 12px; cursor: pointer; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bar-track { height: 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+
+    /* Empty/Error */
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 14, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 20px; }
+    .sec-title { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row span { color: var(--text-muted); }
+    .copy-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0b1c16;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .kpi-cell { border-bottom: 1px solid var(--border); }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 0 14px; }
+      .content { padding: 16px 14px; }
+      .filter-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">CD</div>
+      <div class="brand-name">Credit Directory</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-section="directory"><span>Directory</span><span class="mono" id="navCount"></span></button>
+      <button class="nav-btn" data-section="analytics"><span>Analytics</span></button>
+      <button class="nav-btn" data-section="transfers"><span>Zone History</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="util-btn" id="importCsvBtn">Import CSV Backup</button>
+      <button class="util-btn" id="themeToggle">Dark Mode</button>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <strong id="crumbTitle">Employee Directory</strong>
+        <span style="color:var(--border);">·</span>
+        <span class="status-wrap">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="mono" id="statusText">Connecting...</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="exportBtn">Export CSV</button>
+        <button class="btn btn-primary" id="syncBtn">Sync Now</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div>
+        <h1 class="page-title" id="pageTitle">Employee Directory</h1>
+        <p class="page-sub" id="pageSub">Search, filter, and inspect employee records synced live with Google Sheets.</p>
+      </div>
+
+      <section id="directorySection" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">Total Employees</div>
+            <div class="kpi-val mono" id="kpiTotal">—</div>
+            <div class="kpi-sub" id="kpiFiltered">Awaiting sheet data</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Job Roles</div>
+            <div class="kpi-val mono" id="kpiRoles">—</div>
+            <div class="kpi-sub" id="kpiRoleBreakdown">No roles loaded</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">States Covered</div>
+            <div class="kpi-val mono" id="kpiStates">—</div>
+            <div class="kpi-sub">Operational states</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Active Zones</div>
+            <div class="kpi-val mono" id="kpiZones">—</div>
+            <div class="kpi-sub">Across all regions</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-grid">
+            <input type="text" id="searchInput" class="input" placeholder="Search name, Emp ID, phone, email, zone, manager..." />
+            <select id="roleFilter" class="select"><option value="">All Job Roles</option></select>
+            <select id="stateFilter" class="select"><option value="">All States</option></select>
+            <select id="zoneFilter" class="select"><option value="">All Zones</option></select>
+            <select id="managerFilter" class="select"><option value="">All Managers</option></select>
+          </div>
+          <div class="toolbar-meta">
+            <div>
+              <span class="mono" id="resultCount">0 employees</span> ·
+              <button id="clearFiltersBtn" style="border:none;background:none;color:var(--accent);font-weight:600;cursor:pointer;font-size:12.5px;">Clear Filters</button>
+            </div>
+            <div class="segmented">
+              <button class="seg-btn active" id="cardViewBtn">Cards</button>
+              <button class="seg-btn" id="tableViewBtn">Table</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cardsContainer"></div>
+
+        <div class="table-wrap" id="tableContainer" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="empId">Emp ID ↕</th>
+                <th data-sort="name">Employee Name ↕</th>
+                <th data-sort="role">Role ↕</th>
+                <th data-sort="state">State ↕</th>
+                <th data-sort="zone">Zone ↕</th>
+                <th data-sort="homeState">Home State ↕</th>
+                <th>CUG Number</th>
+                <th>Personal</th>
+                <th>Email ID</th>
+                <th data-sort="reportingName">Reporting Manager ↕</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="state-box" id="stateBox" style="display:none;"></div>
+      </section>
+
+      <section id="analyticsSection" style="display:none;"></section>
+      <section id="transfersSection" style="display:none;"></section>
+    </main>
+  </div>
+
+  <div class="backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="emp-top">
+          <div class="avatar" id="modalAvatar">AB</div>
+          <div>
+            <h2 id="modalName" style="font-size:18px;font-weight:700;">—</h2>
+            <div class="emp-meta" id="modalMeta"></div>
+          </div>
+        </div>
+        <button class="btn" id="modalClose" style="padding:6px 10px;">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const SHEET_ID = '1IpJ1OH6ASAVritMhcaacPpysmKkilNYi7bmJwWSd_MA';
+    const SHEET_NAME = 'Data';
+    const AUTO_SYNC_MS = 60000;
+
+    let allEmployees = [];
+    let filteredEmployees = [];
+    let currentView = 'cards';
+    let currentSection = 'directory';
+    let sortKey = 'name';
+    let sortAsc = true;
+
+    const escapeHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const cleanVal = v => (v === null || v === undefined ? '' : String(v).trim());
+    const getInitials = name => {
+      if (!name) return 'NA';
+      const p = name.trim().split(/\s+/);
+      return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase();
+    };
+
+    const avatarTones = ['#0f4c3a','#134e4a','#1e3a5f','#334155','#3f3f46','#14532d'];
+    const getAvatarTone = str => {
+      let h = 0;
+      for (let i = 0; i < (str || '').length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
+      return avatarTones[Math.abs(h) % avatarTones.length];
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(val, label) {
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => showToast(label + ' copied'));
+    }
+
+    function setStatus(type, text) {
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot' + (type === 'synced' ? ' synced' : type === 'error' ? ' error' : '');
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function mapColumns(headers) {
+      const cols = headers.map(h => cleanVal(h).toLowerCase());
+      const findIdx = (...patterns) => cols.findIndex(c => patterns.some(p => c.includes(p)));
+      const exactIdx = t => cols.findIndex(c => c === t);
+      return {
+        slNo: findIdx('sl') !== -1 ? findIdx('sl') : 0,
+        role: findIdx('job role','role') !== -1 ? findIdx('job role','role') : 1,
+        state: findIdx('state name') !== -1 ? findIdx('state name') : 2,
+        zone: exactIdx('zone') !== -1 ? exactIdx('zone') : 3,
+        homeState: findIdx('home state') !== -1 ? findIdx('home state') : 4,
+        empId: findIdx('scm emp id','emp id') !== -1 ? findIdx('scm emp id','emp id') : 5,
+        name: findIdx('employee name','name') !== -1 ? findIdx('employee name','name') : 6,
+        cug: findIdx('cug') !== -1 ? findIdx('cug') : 7,
+        personal: findIdx('personal') !== -1 ? findIdx('personal') : 8,
+        email: exactIdx('mail id') !== -1 ? exactIdx('mail id') : 9,
+        reportingId: findIdx('reporting emp id') !== -1 ? findIdx('reporting emp id') : 10,
+        reportingName: findIdx('reporting name') !== -1 ? findIdx('reporting name') : 11,
+        reportingEmail: findIdx('reporting mail') !== -1 ? findIdx('reporting mail') : 12,
+        existingZone: exactIdx('existing zone') !== -1 ? exactIdx('existing zone') : 13,
+        existingDate: findIdx('existing zone allotment') !== -1 ? findIdx('existing zone allotment') : 14,
+        newZone: exactIdx('new zone') !== -1 ? exactIdx('new zone') : 15,
+        newDate: findIdx('new zone allotment') !== -1 ? findIdx('new zone allotment') : 16
+      };
+    }
+
+    function fetchSheetData() {
+      setStatus('syncing', 'Syncing...');
+      document.getElementById('syncBtn').disabled = true;
+      const cbName = '__creditCb_' + Date.now();
+      const old = document.getElementById('gvizScript');
+      if (old) old.remove();
+
+      const timer = setTimeout(() => {
+        delete window[cbName];
+        document.getElementById('syncBtn').disabled = false;
+        setStatus('error', 'Sync timed out');
+        if (!allEmployees.length) {
+          showState('Unable to reach Google Sheets. Ensure the sheet is shared as <strong>"Anyone with the link can view"</strong> or import a CSV backup from the sidebar.');
+        }
+      }, 15000);
+
+      window[cbName] = function(res) {
+        clearTimeout(timer);
+        delete window[cbName];
+        document.getElementById('syncBtn').disabled = false;
+        try {
+          if (!res || res.status !== 'ok') throw new Error('Bad status');
+          const cols = (res.table.cols || []).map(c => c.label || '');
+          const rows = res.table.rows || [];
+          const idx = mapColumns(cols);
+          const cell = (row, i) => {
+            if (i < 0 || !row.c || !row.c[i]) return '';
+            const c = row.c[i];
+            return cleanVal(c.f !== undefined && c.f !== null ? c.f : c.v);
+          };
+          const parsed = [];
+          for (const r of rows) {
+            const name = cell(r, idx.name);
+            const empId = cell(r, idx.empId);
+            if (!name && !empId) continue;
+            if (name.toLowerCase() === 'employee name') continue;
+            parsed.push({
+              slNo: cell(r, idx.slNo), role: cell(r, idx.role), state: cell(r, idx.state),
+              zone: cell(r, idx.zone), homeState: cell(r, idx.homeState), empId, name,
+              cug: cell(r, idx.cug), personal: cell(r, idx.personal), email: cell(r, idx.email),
+              reportingId: cell(r, idx.reportingId), reportingName: cell(r, idx.reportingName),
+              reportingEmail: cell(r, idx.reportingEmail), existingZone: cell(r, idx.existingZone),
+              existingDate: cell(r, idx.existingDate), newZone: cell(r, idx.newZone), newDate: cell(r, idx.newDate)
+            });
+          }
+          allEmployees = parsed;
+          onDataUpdated();
+          const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+          setStatus('synced', 'Synced · ' + now);
+        } catch (err) {
+          setStatus('error', 'Parse failed');
+          if (!allEmployees.length) showState('Failed to read sheet data. Confirm tab name is <strong>Data</strong>.');
+        }
+      };
+
+      const script = document.createElement('script');
+      script.id = 'gvizScript';
+      script.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cbName + '&sheet=' + encodeURIComponent(SHEET_NAME) + '&_=' + Date.now();
+      script.onerror = function() {
+        clearTimeout(timer);
+        delete window[cbName];
+        document.getElementById('syncBtn').disabled = false;
+        setStatus('error', 'Network error');
+        if (!allEmployees.length) showState('Could not reach Google Sheets. Import a CSV backup from the sidebar to work offline.');
+      };
+      document.head.appendChild(script);
+    }
+
+    function onDataUpdated() {
+      document.getElementById('navCount').textContent = allEmployees.length || '';
+      populateFilters();
+      applyFilters();
+      renderAnalytics();
+      renderTransfers();
+    }
+
+    function populateFilters() {
+      const fill = (id, vals, label) => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        const uniq = [...new Set(vals.filter(Boolean))].sort((a,b) => a.localeCompare(b));
+        sel.innerHTML = '<option value="">' + label + '</option>' + uniq.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
+        if (uniq.includes(cur)) sel.value = cur;
+      };
+      fill('roleFilter', allEmployees.map(e => e.role), 'All Job Roles');
+      fill('stateFilter', allEmployees.map(e => e.state), 'All States');
+      fill('zoneFilter', allEmployees.map(e => e.zone), 'All Zones');
+      fill('managerFilter', allEmployees.map(e => e.reportingName), 'All Managers');
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const role = document.getElementById('roleFilter').value;
+      const state = document.getElementById('stateFilter').value;
+      const zone = document.getElementById('zoneFilter').value;
+      const manager = document.getElementById('managerFilter').value;
+
+      filteredEmployees = allEmployees.filter(e => {
+        if (role && e.role !== role) return false;
+        if (state && e.state !== state) return false;
+        if (zone && e.zone !== zone) return false;
+        if (manager && e.reportingName !== manager) return false;
+        if (q) {
+          const hay = [e.name, e.empId, e.role, e.state, e.zone, e.homeState, e.cug, e.personal, e.email, e.reportingName, e.reportingId].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filteredEmployees.sort((a, b) => {
+        const av = String(a[sortKey] || '').toLowerCase();
+        const bv = String(b[sortKey] || '').toLowerCase();
+        if (sortKey === 'empId') return sortAsc ? (parseInt(av)||0) - (parseInt(bv)||0) : (parseInt(bv)||0) - (parseInt(av)||0);
+        return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+
+      updateKPIs();
+      renderDirectory();
+    }
+
+    function updateKPIs() {
+      const roleCounts = {};
+      allEmployees.forEach(e => { if (e.role) roleCounts[e.role] = (roleCounts[e.role] || 0) + 1; });
+      const roleSummary = Object.entries(roleCounts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v]) => k + ': ' + v).join(' · ') || 'No roles loaded';
+      document.getElementById('kpiTotal').textContent = allEmployees.length || '—';
+      document.getElementById('kpiFiltered').textContent = filteredEmployees.length === allEmployees.length ? (allEmployees.length ? 'Showing all records' : 'Awaiting sheet data') : filteredEmployees.length + ' matching filters';
+      document.getElementById('kpiRoles').textContent = Object.keys(roleCounts).length || '—';
+      document.getElementById('kpiRoleBreakdown').textContent = roleSummary;
+      document.getElementById('kpiStates').textContent = new Set(allEmployees.map(e => e.state).filter(Boolean)).size || '—';
+      document.getElementById('kpiZones').textContent = new Set(allEmployees.map(e => e.zone).filter(Boolean)).size || '—';
+      document.getElementById('resultCount').textContent = filteredEmployees.length + ' employee' + (filteredEmployees.length === 1 ? '' : 's');
+    }
+
+    function showState(html) {
+      document.getElementById('cardsContainer').style.display = 'none';
+      document.getElementById('tableContainer').style.display = 'none';
+      const box = document.getElementById('stateBox');
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }
+
+    function renderDirectory() {
+      const cards = document.getElementById('cardsContainer');
+      const table = document.getElementById('tableContainer');
+      const box = document.getElementById('stateBox');
+      if (!filteredEmployees.length) {
+        showState(allEmployees.length ? 'No employees match your current search or filters.' : 'Awaiting Google Sheet data...');
+        return;
+      }
+      box.style.display = 'none';
+
+      if (currentView === 'cards') {
+        cards.style.display = 'grid';
+        table.style.display = 'none';
+        cards.innerHTML = filteredEmployees.map((e, i) => `
+          <article class="emp-card" onclick="openModal(${i})">
+            <div class="emp-top">
+              <div class="avatar" style="background:${getAvatarTone(e.name)}">${escapeHtml(getInitials(e.name))}</div>
+              <div style="min-width:0;">
+                <div class="emp-name">${escapeHtml(e.name || 'Unnamed')}</div>
+                <div class="emp-meta">
+                  ${e.role ? `<span class="role-text">${escapeHtml(e.role)}</span>` : ''}
+                  ${e.role && e.empId ? ' · ' : ''}
+                  ${e.empId ? `<span class="mono">ID ${escapeHtml(e.empId)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="emp-rows">
+              <div class="emp-row"><span>State / Zone</span><strong>${escapeHtml(e.state || '—')} · ${escapeHtml(e.zone || '—')}</strong></div>
+              <div class="emp-row"><span>CUG</span><strong class="mono">${escapeHtml(e.cug || '—')}</strong></div>
+              <div class="emp-row"><span>Reporting To</span><strong>${escapeHtml(e.reportingName || '—')}</strong></div>
+            </div>
+            <div class="card-actions" onclick="event.stopPropagation()">
+              <a class="action-link" href="${e.cug || e.personal ? 'tel:' + escapeHtml((e.cug || e.personal).replace(/[^\d+]/g,'')) : '#'}">Call</a>
+              <a class="action-link" href="${e.email ? 'mailto:' + escapeHtml(e.email) : '#'}">Email</a>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        cards.style.display = 'none';
+        table.style.display = 'block';
+        document.getElementById('tableBody').innerHTML = filteredEmployees.map((e, i) => `
+          <tr onclick="openModal(${i})">
+            <td class="mono">${escapeHtml(e.empId || '—')}</td>
+            <td><strong>${escapeHtml(e.name || '—')}</strong></td>
+            <td class="role-text">${escapeHtml(e.role || '—')}</td>
+            <td>${escapeHtml(e.state || '—')}</td>
+            <td>${escapeHtml(e.zone || '—')}</td>
+            <td>${escapeHtml(e.homeState || '—')}</td>
+            <td class="mono">${escapeHtml(e.cug || '—')}</td>
+            <td class="mono">${escapeHtml(e.personal || '—')}</td>
+            <td>${escapeHtml(e.email || '—')}</td>
+            <td>${escapeHtml(e.reportingName || '—')}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function countMap(arr) {
+      const m = {};
+      arr.forEach(v => { if (v) m[v] = (m[v] || 0) + 1; });
+      return Object.entries(m).sort((a,b) => b[1] - a[1]);
+    }
+
+    function renderAnalytics() {
+      const el = document.getElementById('analyticsSection');
+      if (!allEmployees.length) {
+        el.innerHTML = '<div class="state-box">Sync the directory sheet to view workforce breakdowns.</div>';
+        return;
+      }
+      const roles = countMap(allEmployees.map(e => e.role));
+      const states = countMap(allEmployees.map(e => e.state));
+      const maxRole = roles[0]?.[1] || 1;
+      const maxState = states[0]?.[1] || 1;
+      const barHtml = (items, max, filterId) => items.map(([k, v]) => `
+        <div class="bar-item" onclick="jumpFilter('${filterId}','${escapeHtml(k)}')">
+          <div class="bar-label"><span>${escapeHtml(k)}</span><span class="mono" style="color:var(--text-muted);font-size:12px;">${v} · ${Math.round(v/allEmployees.length*100)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, (v/max)*100)}%"></div></div>
+        </div>
+      `).join('');
+
+      el.innerHTML = `
+        <div class="analytics-grid">
+          <div class="panel">
+            <div class="panel-title"><span>Employees by Job Role</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${roles.length} roles</span></div>
+            ${barHtml(roles, maxRole, 'roleFilter')}
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>Operational States</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${states.length} states</span></div>
+            <div style="max-height:380px;overflow-y:auto;">${barHtml(states, maxState, 'stateFilter')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTransfers() {
+      const el = document.getElementById('transfersSection');
+      const list = allEmployees.filter(e => e.existingZone || e.existingDate || e.newZone || e.newDate);
+      if (!list.length) {
+        el.innerHTML = '<div class="state-box">No zone allotment history records found.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Emp ID</th><th>Employee</th><th>State</th><th>Existing Zone</th><th>Existing Date</th><th>New Zone</th><th>New Date</th></tr></thead>
+            <tbody>
+              ${list.map(e => `
+                <tr>
+                  <td class="mono">${escapeHtml(e.empId || '—')}</td>
+                  <td><strong>${escapeHtml(e.name || '—')}</strong></td>
+                  <td>${escapeHtml(e.state || '—')}</td>
+                  <td>${escapeHtml(e.existingZone || e.zone || '—')}</td>
+                  <td class="mono">${escapeHtml(e.existingDate || '—')}</td>
+                  <td class="role-text">${escapeHtml(e.newZone || '—')}</td>
+                  <td class="mono">${escapeHtml(e.newDate || '—')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function jumpFilter(id, val) {
+      document.getElementById('searchInput').value = '';
+      ['roleFilter','stateFilter','zoneFilter','managerFilter'].forEach(f => document.getElementById(f).value = '');
+      document.getElementById(id).value = val;
+      switchSection('directory');
+      applyFilters();
+    }
+
+    function openModal(i) {
+      const e = filteredEmployees[i];
+      if (!e) return;
+      const av = document.getElementById('modalAvatar');
+      av.textContent = getInitials(e.name);
+      av.style.background = getAvatarTone(e.name);
+      document.getElementById('modalName').textContent = e.name || 'Unnamed';
+      document.getElementById('modalMeta').textContent = [e.role, e.empId ? 'ID ' + e.empId : '', e.state].filter(Boolean).join(' · ');
+
+      const row = (label, val, mono, copyable) => `
+        <div class="detail-row">
+          <span>${label}</span>
+          <div style="text-align:right;word-break:break-word;">
+            <strong class="${mono ? 'mono' : ''}">${escapeHtml(val || '—')}</strong>
+            ${copyable && val ? `<button class="copy-btn" onclick="copyText('${escapeHtml(val)}','${label}')">Copy</button>` : ''}
+          </div>
+        </div>`;
+
+      document.getElementById('modalBody').innerHTML = `
+        <div><div class="sec-title">Contact Information</div>
+          ${row('CUG Number', e.cug, true, true)}
+          ${row('Personal Number', e.personal, true, true)}
+          ${row('Email Address', e.email, false, true)}
+          ${row('Home State', e.homeState, false, false)}
+        </div>
+        <div><div class="sec-title">Reporting Hierarchy</div>
+          ${row('Reporting Manager', e.reportingName, false, false)}
+          ${row('Reporting Emp ID', e.reportingId, true, true)}
+          ${row('Reporting Email', e.reportingEmail, false, true)}
+        </div>
+        <div><div class="sec-title">Zone & Allotment Details</div>
+          ${row('Operational State', e.state, false, false)}
+          ${row('Current Zone', e.zone, false, false)}
+          ${row('Existing Zone', e.existingZone, false, false)}
+          ${row('Existing Zone Allotment Date', e.existingDate, true, false)}
+          ${row('New Zone', e.newZone, false, false)}
+          ${row('New Zone Allotment Date', e.newDate, true, false)}
+        </div>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function exportCSV() {
+      if (!filteredEmployees.length) return showToast('No data to export');
+      const headers = ['SL. No','Job Role','State Name','Zone','Home State','SCM Emp ID','Employee Name','SCM CUG number','SCM Personal number','Mail id','Reporting Emp ID','Reporting Name','Reporting Mail ID','Existing Zone','Existing zone allotment date','New zone','New zone allotment date'];
+      const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const rows = filteredEmployees.map((e, i) => [e.slNo || i + 1, e.role, e.state, e.zone, e.homeState, e.empId, e.name, e.cug, e.personal, e.email, e.reportingId, e.reportingName, e.reportingEmail, e.existingZone, e.existingDate, e.newZone, e.newDate].map(esc).join(','));
+      const blob = new Blob([[headers.map(esc).join(','), ...rows].join('\n')], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Credit_Employee_Directory_' + new Date().toISOString().slice(0,10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    }
+
+    function switchSection(section) {
+      currentSection = section;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.section === section));
+      document.getElementById('directorySection').style.display = section === 'directory' ? 'flex' : 'none';
+      document.getElementById('analyticsSection').style.display = section === 'analytics' ? 'block' : 'none';
+      document.getElementById('transfersSection').style.display = section === 'transfers' ? 'block' : 'none';
+      const titles = {
+        directory: ['Employee Directory', 'Search, filter, and inspect employee records synced live with Google Sheets.'],
+        analytics: ['Workforce Analytics', 'Live headcount distribution computed directly from the connected sheet.'],
+        transfers: ['Zone Allotment History', 'Employees with recorded existing and new zone allotment details.']
+      };
+      document.getElementById('crumbTitle').textContent = titles[section][0];
+      document.getElementById('pageTitle').textContent = titles[section][0];
+      document.getElementById('pageSub').textContent = titles[section][1];
+    }
+
+    function parseCsv(text) {
+      const rows = []; let row = []; let field = ''; let inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], n = text[i+1];
+        if (inQ) { if (c === '"' && n === '"') { field += '"'; i++; } else if (c === '"') inQ = false; else field += c; }
+        else if (c === '"') inQ = true;
+        else if (c === ',') { row.push(field); field = ''; }
+        else if (c === '\n' || (c === '\r' && n === '\n')) { row.push(field); rows.push(row); row = []; field = ''; if (c === '\r') i++; }
+        else if (c === '\r') { row.push(field); rows.push(row); row = []; field = ''; }
+        else field += c;
+      }
+      if (field || row.length) { row.push(field); rows.push(row); }
+      const nonEmpty = rows.filter(r => r.some(x => x.trim()));
+      if (nonEmpty.length < 2) return [];
+      const idx = mapColumns(nonEmpty[0]);
+      const get = (r, c) => (c >= 0 && c < r.length ? cleanVal(r[c]) : '');
+      return nonEmpty.slice(1).map(r => ({
+        slNo:get(r,idx.slNo), role:get(r,idx.role), state:get(r,idx.state), zone:get(r,idx.zone),
+        homeState:get(r,idx.homeState), empId:get(r,idx.empId), name:get(r,idx.name), cug:get(r,idx.cug),
+        personal:get(r,idx.personal), email:get(r,idx.email), reportingId:get(r,idx.reportingId),
+        reportingName:get(r,idx.reportingName), reportingEmail:get(r,idx.reportingEmail),
+        existingZone:get(r,idx.existingZone), existingDate:get(r,idx.existingDate),
+        newZone:get(r,idx.newZone), newDate:get(r,idx.newDate)
+      })).filter(e => (e.name || e.empId) && e.name.toLowerCase() !== 'employee name');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchSection(b.dataset.section)));
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    ['roleFilter','stateFilter','zoneFilter','managerFilter'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      ['roleFilter','stateFilter','zoneFilter','managerFilter'].forEach(id => document.getElementById(id).value = '');
+      applyFilters();
+    });
+    document.getElementById('cardViewBtn').addEventListener('click', () => {
+      currentView = 'cards';
+      document.getElementById('cardViewBtn').classList.add('active');
+      document.getElementById('tableViewBtn').classList.remove('active');
+      renderDirectory();
+    });
+    document.getElementById('tableViewBtn').addEventListener('click', () => {
+      currentView = 'table';
+      document.getElementById('tableViewBtn').classList.add('active');
+      document.getElementById('cardViewBtn').classList.remove('active');
+      renderDirectory();
+    });
+    document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = true; }
+      applyFilters();
+    }));
+    document.getElementById('syncBtn').addEventListener('click', fetchSheetData);
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
+    document.getElementById('modalClose').addEventListener('click', () => document.getElementById('modalBackdrop').classList.remove('open'));
+    document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open'); });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeToggle').textContent = dark ? 'Light Mode' : 'Dark Mode';
+    });
+    document.getElementById('importCsvBtn').addEventListener('click', () => document.getElementById('csvFileInput').click());
+    document.getElementById('csvFileInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = parseCsv(String(reader.result || ''));
+        if (!parsed.length) return showToast('No valid rows found in CSV');
+        allEmployees = parsed;
+        onDataUpdated();
+        setStatus('synced', 'Imported CSV');
+        showToast('Imported ' + parsed.length + ' employees');
+      };
+      reader.readAsText(file);
+    });
+
+    fetchSheetData();
+    setInterval(fetchSheetData, AUTO_SYNC_MS);
+  </script>
+</body>
+</html>
